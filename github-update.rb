@@ -16,6 +16,13 @@ class GithubUpdate
   # so we check the http response code and raise if its not a redirect
   # or a 200.
   def self.get_with_redirect(uri)
+    # Prefer HOMEBREW_GITHUB_API_TOKEN as Homebrew exempts it from sensitive env masking
+    token = [
+      ENV['HOMEBREW_GITHUB_API_TOKEN'],
+      ENV['HOMEBREW_GITHUB_PACKAGE_TOKEN'],
+      ENV['GITHUB_TOKEN']
+    ].compact.reject { |t| t.empty? || t.include?('{{HOMEBREW_DEFERRED_ENV:') }.first
+
     for _ in 1..20
       # Ruby <3 includes net/http <0.1.1 where get_response doesn't take
       # headers. Macos includes ruby 2.6.0, and to avoid users having to
@@ -23,14 +30,12 @@ class GithubUpdate
       # sure the library calls used are compatible with net/http v0.1.0
       request = Net::HTTP::Get.new(uri)
       using_token = false
-      # Homebrew seems to santize its environment variables, so we have to
-      # use a hombrew recognised environment variable.
-      if ENV.include? 'HOMEBREW_GITHUB_PACKAGE_TOKEN' and not(ENV['HOMEBREW_GITHUB_PACKAGE_TOKEN'].empty?)
+      # While github allows unauthenticated requests, the rate limit is low
+      # and easily hit in CI systems. To avoid this, we allow a token
+      # to be specified. Only send token to github endpoints (avoid leaking on redirect).
+      if token && !token.empty? && (uri.hostname == 'api.github.com' || uri.hostname == 'github.com')
         using_token = true
-        # While github allows unauthenticated requests, the rate limit is low
-        # and easily hit in CI systems. To avoid this, we allow a GITHUB_TOKEN
-        # to be specified.
-        request["Authorization"] = "token #{ENV['HOMEBREW_GITHUB_PACKAGE_TOKEN']}"
+        request["Authorization"] = "token #{token}"
       end
 
       request_attempt = 0
@@ -64,8 +69,11 @@ class GithubUpdate
             raise "Github rate limit exceeded :( "\
                   "Rate limits are higher for authenticated users so try with a "\
                   "Github Personal Access Token eg: " \
-                  "HOMEBREW_GITHUB_PACKAGE_TOKEN=YOUR_PAT_HERE brew install ... "
+                  "HOMEBREW_GITHUB_API_TOKEN=YOUR_PAT_HERE brew install ... "
           end
+        elsif response.code == "401" && using_token
+          raise "GitHub API returned 401 Bad credentials with the provided token. "\
+                "Check that HOMEBREW_GITHUB_API_TOKEN (or Conjur secret) is valid."
         else
           raise "Failed to fetch #{response.uri} Code: #{response.code} Response: #{response.body}."
         end
