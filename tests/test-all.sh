@@ -17,8 +17,21 @@ formulae=(
     idsec
 )
 
+# Current Homebrew refuses to install a formula from a bare file path
+# ("No available formula with the name ..."), so install the formulae from
+# a throwaway local tap instead. github-update.rb goes next to them because
+# the formulae require it relatively.
+tap=local/hbtest
+brew tap-new --no-git "${tap}"
+tap_dir="$(brew --repository "${tap}")/Formula"
 for formula in ${formulae[@]}; do
-    brew install --debug --build-from-source "./${formula}.rb"
+    cp "${formula}.rb" "${tap_dir}/"
+done
+cp github-update.rb "${tap_dir}/"
+brew trust "${tap}" || true
+
+for formula in ${formulae[@]}; do
+    brew install --debug --build-from-source "${tap}/${formula}"
     # Installing the formula works without inteverention,
     # but testing fails without copying github-update.rb because during
     # testing the formula is run from an isloated location, not from
@@ -28,5 +41,5 @@ done
 
 for formula in ${formulae[@]}; do
     cp github-update.rb /home/linuxbrew/.linuxbrew/opt/${formula}/.brew/
-    brew test --debug "${formula}"
+    brew test --debug "${tap}/${formula}"
 done
