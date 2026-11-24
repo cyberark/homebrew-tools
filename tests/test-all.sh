@@ -28,7 +28,7 @@ for formula in ${formulae[@]}; do
     cp "${formula}.rb" "${tap_dir}/"
 done
 cp github-update.rb "${tap_dir}/"
-brew trust "${tap}" || true
+brew trust "${tap}"
 
 for formula in ${formulae[@]}; do
     brew install --debug --build-from-source "${tap}/${formula}"
