@@ -17,11 +17,13 @@ class GithubUpdate
   # or a 200.
   def self.get_with_redirect(uri)
     # Prefer HOMEBREW_GITHUB_API_TOKEN as Homebrew exempts it from sensitive env masking
-    token = [
-      ENV['HOMEBREW_GITHUB_API_TOKEN'],
-      ENV['HOMEBREW_GITHUB_PACKAGE_TOKEN'],
-      ENV['GITHUB_TOKEN']
-    ].compact.reject { |t| t.empty? || t.include?('{{HOMEBREW_DEFERRED_ENV:') }.first
+    token_name, token = %w[
+      HOMEBREW_GITHUB_API_TOKEN
+      HOMEBREW_GITHUB_PACKAGE_TOKEN
+      GITHUB_TOKEN
+    ].map { |name| [name, ENV[name]] }
+     .reject { |_, t| t.nil? || t.empty? || t.include?('{{HOMEBREW_DEFERRED_ENV:') }
+     .first
 
     for _ in 1..20
       # Ruby <3 includes net/http <0.1.1 where get_response doesn't take
@@ -72,8 +74,8 @@ class GithubUpdate
                   "HOMEBREW_GITHUB_API_TOKEN=YOUR_PAT_HERE brew install ... "
           end
         elsif response.code == "401" && using_token
-          raise "GitHub API returned 401 Bad credentials with the provided token. "\
-                "Check that HOMEBREW_GITHUB_API_TOKEN (or Conjur secret) is valid."
+          raise "GitHub API returned 401 Bad credentials for the token from #{token_name}. "\
+                "Check that it is valid."
         else
           raise "Failed to fetch #{response.uri} Code: #{response.code} Response: #{response.body}."
         end
