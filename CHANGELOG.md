@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+-   Added a macOS `brew services` service block, caveats and starter config templates to the secretless-broker formula - CNJR-15668
+
 ## [0.0.5] - 2026-05-20
 ### Added
 -   Added idsec formula for the CyberArk Identity Security CLI - OLY-16990
