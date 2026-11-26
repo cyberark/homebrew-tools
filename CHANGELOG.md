@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.0.6] - 2026-11-26
 ### Added
 -   Added a macOS `brew services` service block, caveats and starter config templates to the secretless-broker formula - CNJR-15668
 
@@ -30,6 +32,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Pipeline
 - Self Updating formula for Summon.
 
+[0.0.6]: https://github.com/cyberark/homebrew-tools/releases/tag/v0.0.6
 [0.0.5]: https://github.com/cyberark/homebrew-tools/releases/tag/v0.0.5
 [0.0.4]: https://github.com/cyberark/homebrew-tools/releases/tag/v0.0.4
 [0.0.3]: https://github.com/cyberark/homebrew-tools/releases/tag/v0.0.3
